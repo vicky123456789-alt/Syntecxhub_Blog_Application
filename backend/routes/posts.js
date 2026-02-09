@@ -1,11 +1,11 @@
 const express = require("express");
 const Post = require("../models/Post");
-const authMiddleware = require("../middleware/authMiddleware");
+
 
 const router = express.Router();
 
 // CREATE post (protected)
-router.post("/", authMiddleware, async (req, res) => {
+router.post("/",async (req, res) => {
     try {
         const { title, content, image } = req.body;
 
@@ -56,7 +56,8 @@ router.get("/:id", async (req, res) => {
 });
 
 // UPDATE post (protected, owner only)
-router.put("/:id", authMiddleware, async (req, res) => {
+router.put("/:id", async (req, res) => {
+
     try {
         const post = await Post.findById(req.params.id);
 
@@ -64,9 +65,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
             return res.status(404).json({ message: "Post not found" });
         }
 
-        if (post.user.toString() !== req.user) {
-            return res.status(403).json({ message: "Not authorized" });
-        }
+        
 
         post.title = req.body.title || post.title;
         post.content = req.body.content || post.content;
@@ -80,7 +79,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
 });
 
 // DELETE post (protected, owner only)
-router.delete("/:id", authMiddleware, async (req, res) => {
+router.delete("/:id",async(req, res) => {
     try {
         const post = await Post.findById(req.params.id);
 
@@ -88,9 +87,7 @@ router.delete("/:id", authMiddleware, async (req, res) => {
             return res.status(404).json({ message: "Post not found" });
         }
 
-        if (post.user.toString() !== req.user) {
-            return res.status(403).json({ message: "Not authorized" });
-        }
+        
 
         await post.deleteOne();
         res.json({ message: "Post deleted" });
